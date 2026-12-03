@@ -1,0 +1,31 @@
+{
+  "family": "devtrack",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "runtimePlatform": { "cpuArchitecture": "ARM64", "operatingSystemFamily": "LINUX" },
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::649322821843:role/devtrack-ecs-execution",
+  "containerDefinitions": [
+    {
+      "name": "devtrack",
+      "image": "649322821843.dkr.ecr.us-east-2.amazonaws.com/devtrack:latest",
+      "essential": true,
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "environment": [
+        { "name": "DATABASE_URL", "value": "jdbc:postgresql://devtrack-db.c5i6ck64exk0.us-east-2.rds.amazonaws.com:5432/devtrack?sslmode=require" },
+        { "name": "DATABASE_USER", "value": "devtrack" },
+        { "name": "SESSION_COOKIE_SECURE", "value": "true" },
+        { "name": "JAVA_TOOL_OPTIONS", "value": "-XX:MaxRAMPercentage=75" }
+      ],
+      "secrets": [
+        { "name": "POSTGRES_PASSWORD", "valueFrom": "arn:aws:secretsmanager:us-east-2:649322821843:secret:rds!db-d8aa991f-f052-4fe1-8802-43d356d458d3-p16HHI:password::" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": { "awslogs-group": "/ecs/devtrack", "awslogs-region": "us-east-2", "awslogs-stream-prefix": "app" }
+      },
+      "stopTimeout": 30
+    }
+  ]
+}

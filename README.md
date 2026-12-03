@@ -2,12 +2,13 @@
 
 [![CI](https://github.com/bharath4980/devtrack/actions/workflows/ci.yml/badge.svg)](https://github.com/bharath4980/devtrack/actions/workflows/ci.yml)
 [![Live application](https://img.shields.io/badge/Live%20application-Render-244e46)](https://devtrack-3upd.onrender.com)
+[![Live on AWS](https://img.shields.io/badge/Live%20on-AWS%20ECS%20Fargate-ff9900)](https://d3fmip6gdm3y2w.cloudfront.net)
 
 **DevTrack is a full-stack job-application workspace** built with **Java 21, Spring Boot, React, TypeScript, and PostgreSQL**. It helps users organize applications, track interviews and follow-ups, review recorded status changes, and understand job-search progress.
 
 The engineering focus is secure multi-user data, honest analytics, practical third-party integration boundaries, automated browser testing, and a reproducible Docker deployment—not unnecessary infrastructure.
 
-**[Live application](https://devtrack-3upd.onrender.com)** · **[Demo walkthrough](docs/demo.md)** · **[Architecture and decisions](docs/engineering.md)** · **[Operations and recovery](docs/operations.md)** · **[Production incident case study](docs/deployment-case-study.md)**
+**[Live application](https://devtrack-3upd.onrender.com)** · **[Live on AWS](https://d3fmip6gdm3y2w.cloudfront.net)** · **[AWS deployment](docs/aws-deployment.md)** · **[Demo walkthrough](docs/demo.md)** · **[Architecture and decisions](docs/engineering.md)** · **[Operations and recovery](docs/operations.md)** · **[Production incident case study](docs/deployment-case-study.md)**
 
 > Hosted on a Render Free web service. It can spin down when idle; waking the service may delay the first request. Use a unique password and sample application information if exploring the public site.
 
@@ -39,6 +40,8 @@ The engineering focus is secure multi-user data, honest analytics, practical thi
 
 In production, the React app and Spring Boot API share one origin on Render, with PostgreSQL hosted on Neon. Spring Security enforces sessions and CSRF checks; controller/service/repository operations scope application access to the authenticated account. Flyway manages PostgreSQL schema changes, and Hibernate validates the schema.
 
+The same image also runs on AWS: ECS Fargate (ARM64, Spot) behind an Application Load Balancer and CloudFront, with RDS PostgreSQL, Secrets Manager and CloudWatch Logs. GitHub Actions deploys it through an OIDC role after CI passes. See [AWS deployment](docs/aws-deployment.md).
+
 [Detailed request flow, migrations, and tradeoffs](docs/engineering.md) · [Authentication and ownership model](docs/authentication.md)
 
 ## Engineering decisions worth exploring
@@ -64,9 +67,9 @@ The Render Free instance experienced startup/port-detection failures before PR #
 | --- | --- |
 | Backend | Java 21, Spring Boot 3, Spring Security, Spring Data JPA, Hibernate, Maven |
 | Frontend | React, TypeScript, Vite, responsive CSS |
-| Data | Neon PostgreSQL, Flyway |
+| Data | Neon PostgreSQL (Render), Amazon RDS PostgreSQL (AWS), Flyway |
 | Tests | JUnit, H2, PostgreSQL integration checks, Playwright desktop/mobile |
-| Delivery | Docker multi-stage build, GitHub Actions, Render |
+| Delivery | Docker multi-stage build, GitHub Actions, Render; AWS ECR, ECS Fargate, ALB, CloudFront, CloudWatch |
 
 ## Local setup
 
